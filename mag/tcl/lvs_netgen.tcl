@@ -10,5 +10,7 @@ readnet verilog ../verilog/gl/r2r_dac_control.pnl.v $source
 
 # add any spice files of your analog blocks:
 readnet spice ../xschem/simulation/r2r.spice $source
+readnet spice ../xschem/simulation/vco.spice $source
+readnet spice ../xschem/simulation/vco_pwr_sw.spice $source
 
 lvs "$layout $project" "$source $project" $::env(PDK_ROOT)/$::env(PDK)/libs.tech/netgen/$::env(PDK)_setup.tcl lvs.report -blackbox

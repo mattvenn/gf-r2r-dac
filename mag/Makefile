@@ -3,7 +3,7 @@ MAGIC_RC := $(PDK_ROOT)/$(PDK)/libs.tech/magic/gf180mcuD.magicrc
 TEMPLATE_FILE := tt_analog_1x2.def
 #TEMPLATE_FILE := tt_analog_1x2_3v3.def
 
-.PHONY: lvs magic start
+.PHONY: lvs magic start pex block_lvs drc antenna update_gds clean
 
 magic:
 	magic -rcfile $(MAGIC_RC) $(PROJECT_NAME).mag
@@ -33,10 +33,11 @@ $(PROJECT_NAME).sim.spice: $(PROJECT_NAME).mag
 	rm -f *.ext
 
 lvs.report: $(PROJECT_NAME).lvs.spice ../src/project.v
+	rm -f lvs.report
 	netgen -batch eval "set project $(PROJECT_NAME) ; source tcl/lvs_netgen.tcl"
 
 lvs: lvs.report
-	@propOk=1; match=0; port=1; \
+	@test -s lvs.report || { echo "LVS FAIL: no lvs.report"; exit 1; }; propOk=1; match=0; port=1; \
     if grep -q "match uniquely" lvs.report; then \
         match=1; \
     fi; \
@@ -69,3 +70,16 @@ update_gds:
 
 clean:
 	rm -f lvs.report *.lvs.spice *.nodes
+
+# block LVS: make block_lvs BLOCK=vco  (fails on property errors and pin mismatches)
+block_lvs:
+	magic -rcfile $(MAGIC_RC) -noconsole -dnull tcl/extract_for_lvs.tcl $(BLOCK)
+	rm -f *.ext $(BLOCK).lvs.report
+	netgen -batch eval "set block $(BLOCK) ; source tcl/lvs_block.tcl"
+	@grep -q "Final result: Circuits match uniquely" $(BLOCK).lvs.report && ! grep -q "Property errors were found\|failed pin matching" $(BLOCK).lvs.report && echo "BLOCK LVS OK: $(BLOCK)" || { echo "BLOCK LVS FAIL: $(BLOCK)"; exit 1; }
+
+# flattened extraction for simulation: make pex CELL=vco MODE=rc [DROP=r2r_dac_control_0]
+pex:
+	magic -rcfile $(MAGIC_RC) -noconsole -dnull tcl/pex.tcl $(CELL) $(MODE) $(DROP)
+	rm -f $(CELL).ext $(CELL).res.ext $(CELL).sim $(CELL).nodes
+	@grep -q "^.subckt $(CELL)" pex/$(CELL).pex.spice && echo "PEX OK: pex/$(CELL).pex.spice ($(MODE))"

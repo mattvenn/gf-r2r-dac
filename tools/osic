@@ -1,0 +1,9 @@
+#!/bin/bash
+# Run a command in the pinned IIC-OSIC-TOOLS image with this repo mounted at its own path, PDK=gf180mcuD.
+# Usage, from anywhere in the repo: tools/osic <command...>   (cwd inside the container = current dir)
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+IMAGE=${OSIC_IMAGE:-hpretl/iic-osic-tools:2026.05}
+docker run --rm -i -v "$REPO:$REPO" -u "$(id -u):$(id -g)" -e HOME=/tmp \
+  -e PDK=gf180mcuD -e PDK_ROOT=/foss/pdks -e PDKPATH=/foss/pdks/gf180mcuD \
+  -w "$PWD" --entrypoint /bin/bash "$IMAGE" -lc "export PDK=gf180mcuD PDK_ROOT=/foss/pdks PDKPATH=/foss/pdks/gf180mcuD; $(printf '%q ' "$@")" 2>&1 | grep -v '^\[INFO\]'
+exit "${PIPESTATUS[0]}"

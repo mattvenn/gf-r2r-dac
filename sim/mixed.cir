@@ -3,7 +3,9 @@ Simulation of an R2R DAC with Verilator and d_cosim
 *.lib sm141064.ngspice typical
 *.lib sm141064.ngspice res_typical
 *.lib /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu9t5v0/spice/gf180mcu_fd_sc_mcu9t5v0.spice
+.include /foss/pdks/gf180mcuD/libs.tech/ngspice/design.ngspice
 .lib /foss/pdks/gf180mcuD/libs.tech/ngspice/sm141064.ngspice typical
+.lib /foss/pdks/gf180mcuD/libs.tech/ngspice/sm141064.ngspice res_typical
 
 * https://sourceforge.net/p/ngspice/ngspice/ci/master/tree/examples/xspice/verilator/
 
@@ -18,7 +20,8 @@ adut [ clk n_rst ext_data d7 d6 d5 d4 d3 d2 d1 d0 load_divider ] [b7 b6 b5 b4 b3
 .include "../xschem/simulation/r2r.spice" 
 
 * the r2r DAC
-xr2r b0 b1 b2 b3 b4 b5 b6 b7 out 0 r2r
+* ports in the order of .subckt r2r in r2r.spice (b7 b1 b0 b2 ...), connected by position
+xr2r b7 b1 b0 b2 b3 b4 b5 b6 out 0 r2r
 
 * simulate tt output path
 R1 out pin_out 500

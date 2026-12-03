@@ -1,6 +1,11 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/lvs/badge.svg)
 
-# Tiny Tapeout Analog R2R DAC
+# Tiny Tapeout Analog R2R DAC + quadrature VCO
+
+An 8 bit R2R DAC (output on ua[3]) and Sylvain Munaut's quadrature VCO from GF0p3
+([tt_tnt_gf_vco](https://github.com/smunaut/tt_tnt_gf_vco), reused on its original pins, with a power enable on
+uio[2]) on one GF180 Tiny Tapeout tile. VCO verification against the GF0p3 silicon is in
+[sim/vco/README.md](sim/vco/README.md).
 
 - [Read the documentation for project](docs/info.md)
 
