@@ -46,7 +46,7 @@ Table II. Output step at the major carries, should be +12.9 mV (+1 LSB).
 
 Fig. 2. The DAC stepping from code 120 to 136 at 200 µs per code, 16× averaged. The output falls by 102 mV at 127 → 128. Code 120 is still settling from the code 0 lead-in that triggers the scope.
 
-A least-squares fit of one weight per bit shows each bit at about 1.93× the bit below, not 2×. The error builds up towards the top: bit 4 is 17.1 LSB (ideal 16) and bit 7 is 123.0 LSB (ideal 128). A constant ratio error like this points at the R to 2R ratio of the ladder, for example extra series resistance in the rungs from the logic drivers or contacts, rather than random mismatch. This has not been confirmed at the time of writing.
+A least-squares fit of one weight per bit shows each bit at about 1.93× the bit below, not 2×. The error builds up towards the top: bit 4 is 17.1 LSB (ideal 16) and bit 7 is 123.0 LSB (ideal 128).
 
 The simulations did not predict it: the DC check (`sim/dac/dac_dc.csv`) gives an ideal ladder for both the schematic and the extracted tile. For comparison, a measured TT08 R2R DAC fell 1.95 LSB at 127 → 128.
 
